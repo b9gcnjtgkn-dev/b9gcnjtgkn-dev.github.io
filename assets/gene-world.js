@@ -22,7 +22,8 @@ const NOOP = {
   nudgeOrbit: () => {},
   emitPulse: () => {},
   setBenchmarkMood: () => {},
-  getProjectedAnchors: () => ({})
+  getProjectedAnchors: () => ({}),
+  getTelemetry: () => ({ fps: 0, tier: 'STATIC', dpr: 1, bloom: false })
 };
 
 (function bootUniverseV7() {
@@ -1057,16 +1058,47 @@ const NOOP = {
   // ---------------------------------------------------------------------------
   // ANIMATION LOOP
   // ---------------------------------------------------------------------------
+  const prefersReducedMotion = Boolean(
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
   const clock = new THREE.Clock();
+  let currentDpr = Math.min(window.devicePixelRatio || 1, 2);
+  let qualityTier = prefersReducedMotion ? 'CALM' : 'ULTRA';
+  let lastPerfMs = performance.now();
+  let ewmaFps = 60;
+  let lowFpsWindows = 0;
+  let frameCounter = 0;
 
   function tick() {
     requestAnimationFrame(tick);
+    const nowMs = performance.now();
+    const rawFrameMs = Math.max(1, nowMs - lastPerfMs);
+    lastPerfMs = nowMs;
+    const instFps = Math.min(144, 1000 / rawFrameMs);
+    ewmaFps = ewmaFps * 0.92 + instFps * 0.08;
+    frameCounter++;
+    if (frameCounter % 90 === 0 && !prefersReducedMotion) {
+      if (ewmaFps < 42) {
+        lowFpsWindows++;
+        if (lowFpsWindows >= 2 && currentDpr > 1) {
+          currentDpr = 1;
+          renderer.setPixelRatio(1);
+          if (bloomPass) {
+            bloomPass.setSize(Math.floor(window.innerWidth * 0.5), Math.floor(window.innerHeight * 0.5));
+          }
+          qualityTier = 'ADAPTIVE';
+        }
+      } else if (ewmaFps >= 54) {
+        lowFpsWindows = 0;
+      }
+    }
+
     const dt = Math.min(clock.getDelta(), 0.05);
     const elapsed = clock.getElapsedTime();
 
     smoothProgress += (targetProgress - smoothProgress) * Math.min(1, dt * 4.4);
     const scrollGap = Math.abs(targetProgress - smoothProgress);
-    const desiredFov = 52.0 + Math.min(9.5, scrollGap * 68.0);
+    const desiredFov = 52.0 + (prefersReducedMotion ? 0 : Math.min(9.5, scrollGap * 68.0));
     smoothFov += (desiredFov - smoothFov) * Math.min(1, dt * 4.8);
     if (Math.abs(camera.fov - smoothFov) > 0.03) {
       camera.fov = smoothFov;
@@ -1245,6 +1277,14 @@ const NOOP = {
         };
       }
       return out;
+    },
+    getTelemetry() {
+      return {
+        fps: Math.max(1, Math.round(ewmaFps)),
+        tier: qualityTier,
+        dpr: currentDpr,
+        bloom: Boolean(composer)
+      };
     }
   };
 })();

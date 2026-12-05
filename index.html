@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AMPUL // Cosmic Gene Universe — Next-Gen Odyssey (v10.0)</title>
+  <title>AMPUL // Cosmic Gene Universe — Next-Gen Odyssey (v11.0)</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -198,12 +198,12 @@
   <!-- TOP REGULATORY GENOME STREAM -->
   <div class="fixed top-0 inset-x-0 z-50 h-6 bg-slate-950/90 text-slate-300 font-mono text-[9.5px] tracking-widest flex items-center overflow-hidden border-b border-cyan-500/15">
     <div class="ticker-track whitespace-nowrap uppercase">
-      <span class="px-6 text-cyan-300 font-bold">✦ AMPUL UNIVERSE v10.0 · NEXT-GEN COSMIC ODYSSEY</span>
+      <span class="px-6 text-cyan-300 font-bold">✦ AMPUL UNIVERSE v11.0 · ADAPTIVE COSMIC ODYSSEY</span>
       <span class="px-6">I. GENOMIC CONCEPTION &amp; PAYLOAD</span>
       <span class="px-6 text-emerald-300">II. VECTOR ASSEMBLY &amp; CMC PURITY</span>
       <span class="px-6 text-indigo-300">III. GLOBAL CLINICAL HARMONIZATION [FDA · EMA · PMDA · NMPA]</span>
       <span class="px-6 text-amber-200">IV–V. REGULATORY APPROVAL &amp; ASYNC MNDA ESCROW</span>
-      <span class="px-6 text-cyan-300 font-bold">✦ AMPUL UNIVERSE v10.0 · NEXT-GEN COSMIC ODYSSEY</span>
+      <span class="px-6 text-cyan-300 font-bold">✦ AMPUL UNIVERSE v11.0 · ADAPTIVE COSMIC ODYSSEY</span>
       <span class="px-6">I. GENOMIC CONCEPTION &amp; PAYLOAD</span>
       <span class="px-6 text-emerald-300">II. VECTOR ASSEMBLY &amp; CMC PURITY</span>
       <span class="px-6 text-indigo-300">III. GLOBAL CLINICAL HARMONIZATION [FDA · EMA · PMDA · NMPA]</span>
@@ -285,6 +285,7 @@
       <span id="telemetry-depth" class="text-cyan-300 font-semibold">000nm</span>
       <span class="text-slate-600 hidden sm:inline">/</span>
       <span id="telemetry-stage" class="text-slate-300 tracking-wider hidden sm:inline">GENOMIC ORIGIN</span>
+      <span id="telemetry-fps" class="text-[9px] text-emerald-300/90 border border-emerald-400/25 bg-emerald-950/35 px-2 py-0.5 rounded-full hidden md:inline">60 FPS · ULTRA</span>
     </div>
 
     <span class="text-slate-700 hidden sm:inline">|</span>
@@ -565,14 +566,38 @@
                 </div>
 
                 <div id="display-vault-summary" class="space-y-3">
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div class="p-3 rounded-xl bg-slate-950/40 border border-cyan-400/15">
-                      <div class="text-[9.5px] text-slate-400 uppercase tracking-widest">Authorities Reconciled</div>
-                      <div id="vault-authorities" class="text-sm font-bold text-white mt-0.5">US FDA CBER · EMA CHMP</div>
+                  <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+                    <div class="sm:col-span-5 p-2.5 rounded-xl bg-slate-950/55 border border-cyan-400/15 flex flex-col items-center">
+                      <div class="w-full flex items-center justify-between text-[8.5px] text-cyan-300/80 uppercase tracking-widest mb-1">
+                        <span>5-Axis Vector</span>
+                        <span id="radar-mean-score" class="text-emerald-300 font-bold">91% CONVERGED</span>
+                      </div>
+                      <svg id="alignment-radar-svg" viewBox="0 0 180 154" class="w-40 h-32 overflow-visible" aria-label="Multi-region regulatory alignment radar">
+                        <polygon points="90,22 142,60 122,122 58,122 38,60" fill="none" stroke="rgba(56,189,248,0.16)" stroke-width="1"/>
+                        <polygon points="90,41 124,66 111,106 69,106 56,66" fill="none" stroke="rgba(56,189,248,0.12)" stroke-width="1" stroke-dasharray="2 2"/>
+                        <polygon points="90,60 107,72 100,92 80,92 73,72" fill="none" stroke="rgba(56,189,248,0.10)" stroke-width="1"/>
+                        <line x1="90" y1="77" x2="90" y2="22" stroke="rgba(148,163,184,0.18)" stroke-width="0.8"/>
+                        <line x1="90" y1="77" x2="142" y2="60" stroke="rgba(148,163,184,0.18)" stroke-width="0.8"/>
+                        <line x1="90" y1="77" x2="122" y2="122" stroke="rgba(148,163,184,0.18)" stroke-width="0.8"/>
+                        <line x1="90" y1="77" x2="58" y2="122" stroke="rgba(148,163,184,0.18)" stroke-width="0.8"/>
+                        <line x1="90" y1="77" x2="38" y2="60" stroke="rgba(148,163,184,0.18)" stroke-width="0.8"/>
+                        <polygon id="alignment-radar-poly" points="90,26 138,61 117,115 60,119 42,61" fill="rgba(56,189,248,0.22)" stroke="#67e8f9" stroke-width="1.6" style="transition: all 420ms cubic-bezier(0.22,1,0.36,1);"/>
+                        <text x="90" y="13" text-anchor="middle" fill="#a5f3fc" font-size="7.5" font-family="JetBrains Mono">FDA</text>
+                        <text x="150" y="62" text-anchor="start" fill="#6ee7b7" font-size="7.5" font-family="JetBrains Mono">EMA</text>
+                        <text x="128" y="136" text-anchor="middle" fill="#c7d2fe" font-size="7.5" font-family="JetBrains Mono">PMDA</text>
+                        <text x="52" y="136" text-anchor="middle" fill="#fde68a" font-size="7.5" font-family="JetBrains Mono">PT 11</text>
+                        <text x="30" y="62" text-anchor="end" fill="#f9a8d4" font-size="7.5" font-family="JetBrains Mono">CMC</text>
+                      </svg>
                     </div>
-                    <div class="p-3 rounded-xl bg-slate-950/40 border border-cyan-400/15">
-                      <div class="text-[9.5px] text-slate-400 uppercase tracking-widest">Statutory Clauses</div>
-                      <div id="vault-clauses" class="text-sm font-bold text-amber-200 mt-0.5">FDORA §3601 · Annex 1 GMP</div>
+                    <div class="sm:col-span-7 grid grid-cols-1 gap-3">
+                      <div class="p-3 rounded-xl bg-slate-950/40 border border-cyan-400/15">
+                        <div class="text-[9.5px] text-slate-400 uppercase tracking-widest">Authorities Reconciled</div>
+                        <div id="vault-authorities" class="text-sm font-bold text-white mt-0.5">US FDA CBER · EMA CHMP</div>
+                      </div>
+                      <div class="p-3 rounded-xl bg-slate-950/40 border border-cyan-400/15">
+                        <div class="text-[9.5px] text-slate-400 uppercase tracking-widest">Statutory Clauses</div>
+                        <div id="vault-clauses" class="text-sm font-bold text-amber-200 mt-0.5">FDORA §3601 · Annex 1 GMP</div>
+                      </div>
                     </div>
                   </div>
 
@@ -783,7 +808,7 @@
   </div>
 
   <!-- 3D WebGL Cosmic Universe Module Engine -->
-  <script type="module" src="/assets/gene-world.js" onerror="var s=document.createElement('script');s.type='module';s.src='assets/gene-world.js';document.body.appendChild(s);"></script>
+  <script type="module" src="/assets/gene-world.js?v=11.0" onerror="var s=document.createElement('script');s.type='module';s.src='assets/gene-world.js?v=11.0';document.body.appendChild(s);"></script>
 
   <script>
     // Live 3D->2D Projected Spatial Reticle Tracking
@@ -812,6 +837,14 @@
         requestAnimationFrame(updatePins);
       }
       requestAnimationFrame(updatePins);
+
+      setInterval(() => {
+        const fpsEl = document.getElementById('telemetry-fps');
+        if (fpsEl && window.AMPUL_WORLD && window.AMPUL_WORLD.getTelemetry) {
+          const tel = window.AMPUL_WORLD.getTelemetry();
+          fpsEl.textContent = tel.fps ? `${tel.fps} FPS · ${tel.tier}` : 'WEBGL · STANDBY';
+        }
+      }, 900);
     })();
 
     // Magnetic Astronomical Reticle Tracking
@@ -1130,7 +1163,8 @@
         authorities: 'US FDA CBER · EMA CHMP',
         clauses: 'FDORA §3601 · Annex 1 GMP',
         outcome: '2-page forensic gap diagnostic + submission-ready regulatory alignment package compiled per client program under mutual non-disclosure agreement. Technical architecture & execution schema remain proprietary.',
-        hash: '[SHA-256 SEALED · PART 11 READY]'
+        hash: '[SHA-256 SEALED · PART 11 READY]',
+        radar: [0.94, 0.91, 0.84, 0.96, 0.92]
       },
       'AAV1-PEDIATRIC': {
         name: 'Dual-Cohort DMD AAV1 Vector (Illustrative)',
@@ -1144,7 +1178,8 @@
         authorities: 'US FDA CBER · EMA CTIS',
         clauses: 'Pediatric Alignment · Annex 1',
         outcome: 'Reconciles dual-cohort safety criteria and bioreactor release documentation into a unified submission brief ready for MNDA evaluation.',
-        hash: '[SHA-256 SEALED · PART 11 READY]'
+        hash: '[SHA-256 SEALED · PART 11 READY]',
+        radar: [0.91, 0.89, 0.78, 0.94, 0.88]
       },
       'AAV-OCULAR': {
         name: 'Intravitreal Ocular AAV Vector (Illustrative)',
@@ -1158,7 +1193,8 @@
         authorities: 'US FDA · EMA Ophthalmic',
         clauses: 'Vector Shedding · Ph. Eur.',
         outcome: 'Delivers harmonized Phase 2/3 expansion shedding specifications and European aseptic fill comparability documentation under client confidentiality.',
-        hash: '[SHA-256 SEALED · PART 11 READY]'
+        hash: '[SHA-256 SEALED · PART 11 READY]',
+        radar: [0.89, 0.93, 0.76, 0.95, 0.90]
       },
       'AAV-BLA': {
         name: 'Pivotal Muscle Gene Transfer BLA (Illustrative)',
@@ -1172,7 +1208,8 @@
         authorities: 'US FDA · EMA · PMDA Japan',
         clauses: 'BLA Lifecycle · Potency Assay',
         outcome: 'Unifies confirmatory post-approval registry obligations and trilateral potency lifecycle updates across US, European, and Japanese filings.',
-        hash: '[SHA-256 SEALED · PART 11 READY]'
+        hash: '[SHA-256 SEALED · PART 11 READY]',
+        radar: [0.92, 0.87, 0.94, 0.96, 0.85]
       },
       'CART-AUTOLOGOUS': {
         name: 'Autologous CD19 CAR-T Program (Illustrative)',
@@ -1186,7 +1223,8 @@
         authorities: 'FDA CBER · EMA CAT · MHRA',
         clauses: '15-Yr LTFU · VCN & CMC Release',
         outcome: 'Aligns trilateral long-term cellular follow-up surveillance and autologous manufacturing release comparability securely inside escrow.',
-        hash: '[SHA-256 SEALED · PART 11 READY]'
+        hash: '[SHA-256 SEALED · PART 11 READY]',
+        radar: [0.95, 0.92, 0.83, 0.97, 0.93]
       }
     };
 
@@ -1219,6 +1257,26 @@
       document.getElementById('vault-clauses').textContent = data.clauses;
       document.getElementById('vault-outcome').textContent = data.outcome;
       document.getElementById('vault-hash').textContent = data.hash;
+
+      if (data.radar) {
+        const poly = document.getElementById('alignment-radar-poly');
+        const meanEl = document.getElementById('radar-mean-score');
+        const axes = [
+          [90, 22], [142, 60], [122, 122], [58, 122], [38, 60]
+        ];
+        if (poly) {
+          const pts = data.radar.map((val, i) => {
+            const x = (90 + (axes[i][0] - 90) * val).toFixed(1);
+            const y = (77 + (axes[i][1] - 77) * val).toFixed(1);
+            return `${x},${y}`;
+          }).join(' ');
+          poly.setAttribute('points', pts);
+        }
+        if (meanEl) {
+          const avg = Math.round((data.radar.reduce((a, b) => a + b, 0) / data.radar.length) * 100);
+          meanEl.textContent = `${avg}% CONVERGED`;
+        }
+      }
 
       if (window.AMPUL_WORLD && window.AMPUL_WORLD.nudgeOrbit) {
         window.AMPUL_WORLD.nudgeOrbit(0.32, 0);
