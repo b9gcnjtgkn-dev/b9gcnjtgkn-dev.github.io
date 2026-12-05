@@ -1326,19 +1326,11 @@
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(draftText).catch(() => {});
         }
-        statusEl.textContent = 'Ready to send — click MAIL APP ↗ (or paste: brief & infinitypharmverse@gmail.com copied).';
+        statusEl.textContent = 'Ready to send — click MAIL APP ↗ (draft & infinitypharmverse@gmail.com copied).';
         const mailBtn = document.getElementById('contact-mailto-direct');
         const copyBtn = document.getElementById('copy-draft-btn');
         if (mailBtn) mailBtn.className = 'cosmic-btn-amber px-3 py-2 text-[9.5px]';
         if (copyBtn) copyBtn.className = 'cosmic-btn-amber px-3 py-2 text-[9.5px]';
-        if (mailHref) {
-          const launcher = document.createElement('a');
-          launcher.href = mailHref;
-          launcher.style.display = 'none';
-          document.body.appendChild(launcher);
-          launcher.click();
-          launcher.remove();
-        }
         return;
       }
 
