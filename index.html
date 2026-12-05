@@ -1287,6 +1287,7 @@
       const a2 = document.getElementById('contact-mailto-direct');
       if (a1) a1.setAttribute('href', href);
       if (a2) a2.setAttribute('href', href);
+      return href;
     }
 
     async function copyContactDraft() {
@@ -1317,7 +1318,30 @@
         return;
       }
 
-      syncMailtoFallbackLinks();
+      const mailHref = syncMailtoFallbackLinks();
+      const isStaticHost = ['github.io', 'pages.dev', 'netlify.app', 'vercel.app', 'workers.dev']
+        .some((d) => window.location.hostname === d || window.location.hostname.endsWith('.' + d));
+      if (isStaticHost) {
+        const draftText = `To: infinitypharmverse@gmail.com\nSubject: AMPUL // ${inquiryType}\n\n${buildDraftBody()}`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(draftText).catch(() => {});
+        }
+        statusEl.textContent = 'Ready to send — click MAIL APP ↗ (or paste: brief & infinitypharmverse@gmail.com copied).';
+        const mailBtn = document.getElementById('contact-mailto-direct');
+        const copyBtn = document.getElementById('copy-draft-btn');
+        if (mailBtn) mailBtn.className = 'cosmic-btn-amber px-3 py-2 text-[9.5px]';
+        if (copyBtn) copyBtn.className = 'cosmic-btn-amber px-3 py-2 text-[9.5px]';
+        if (mailHref) {
+          const launcher = document.createElement('a');
+          launcher.href = mailHref;
+          launcher.style.display = 'none';
+          document.body.appendChild(launcher);
+          launcher.click();
+          launcher.remove();
+        }
+        return;
+      }
+
       submitBtn.disabled = true;
       submitBtn.textContent = 'TRANSMITTING...';
       statusEl.textContent = '';
