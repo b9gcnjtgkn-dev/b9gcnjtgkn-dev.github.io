@@ -1069,10 +1069,18 @@ const NOOP = {
   let lowFpsWindows = 0;
   let frameCounter = 0;
 
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      lastPerfMs = performance.now();
+      clock.getDelta();
+    }
+  });
+
   function tick() {
     requestAnimationFrame(tick);
+    if (document.hidden) return;
     const nowMs = performance.now();
-    const rawFrameMs = Math.max(1, nowMs - lastPerfMs);
+    const rawFrameMs = Math.max(1, Math.min(250, nowMs - lastPerfMs));
     lastPerfMs = nowMs;
     const instFps = Math.min(144, 1000 / rawFrameMs);
     ewmaFps = ewmaFps * 0.92 + instFps * 0.08;
