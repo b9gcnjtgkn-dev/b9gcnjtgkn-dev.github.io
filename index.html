@@ -671,11 +671,16 @@
                   </div>
                 </div>
 
-                <div class="mt-4 pt-3 border-t border-cyan-400/15 flex flex-wrap items-center justify-between gap-3 text-[11px]">
+                <div class="mt-4 pt-3 border-t border-cyan-400/15 flex flex-wrap items-center justify-between gap-2.5 text-[11px]">
                   <span class="text-slate-400">Audit Class: <strong id="vault-audit-class" class="text-emerald-300">BENCHMARK + LIVE NCT CHECK</strong></span>
-                  <button type="button" onclick="openContactModal('Free 24-Hr Single-Section Clause Check ($0)')" class="cosmic-btn-luminous px-4 py-2 text-[10px]">
-                    GET FREE 24-HR CLAUSE REDLINE →
-                  </button>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button id="export-nct-brief-btn" type="button" onclick="exportLiveNctReport()" class="cosmic-btn px-3.5 py-2 text-[10px]">
+                      EXPORT CITED BRIEF ↗
+                    </button>
+                    <button type="button" onclick="openContactModal('Free 24-Hr Single-Section Clause Check ($0)')" class="cosmic-btn-luminous px-4 py-2 text-[10px]">
+                      GET FREE 24-HR CLAUSE REDLINE →
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1424,6 +1429,8 @@
         const arms = (arMod.armGroups || []).map(a => a.label).filter(Boolean);
         const conditions = condMod.conditions || [];
         const primaryEp = (outMod.primaryOutcomes && outMod.primaryOutcomes[0] && outMod.primaryOutcomes[0].measure) || 'Primary outcome per registry filing';
+        const allOuts = [...(outMod.primaryOutcomes || []), ...(outMod.secondaryOutcomes || [])];
+        const eligText = ((p.eligibilityModule || {}).eligibilityCriteria || '').toLowerCase();
         const countries = Array.from(new Set((locMod.locations || []).map(l => l.country).filter(Boolean)));
         const fullTxt = [briefTitle, idMod.officialTitle || '', ...conditions, ...interventions, ...arms].join(' ').toLowerCase();
 
@@ -1438,18 +1445,50 @@
           modTag = 'rna'; modLabel = 'mRNA / Oligonucleotide'; radar = [0.90, 0.88, 0.81, 0.95, 0.89];
         }
 
+        let maxYears = 0;
+        allOuts.forEach(o => {
+          const tf = String(o.timeFrame || '').toLowerCase();
+          const ym = tf.match(/(\d+(?:\.\d+)?)\s*(?:year|yr)/);
+          if (ym) maxYears = Math.max(maxYears, parseFloat(ym[1]));
+          const mm = tf.match(/(\d+(?:\.\d+)?)\s*(?:month|mo)/);
+          if (mm) maxYears = Math.max(maxYears, parseFloat(mm[1]) / 12);
+        });
+
+        let deepCatch = '';
+        if ((modTag === 'cell' || modTag === 'gene') && maxYears > 0 && maxYears < 10) {
+          deepCatch = `PROTOCOL CATCH: Registry outcomes list max ${maxYears.toFixed(1)}-yr follow-up whereas FDA CBER & EMA CAT expect up to 15-yr LTFU/RCR safety tracking.`;
+        } else if (countries.includes('United States') && /PHASE2|PHASE3/.test(phase) && !/(diversity|race|ethnicity|demographic)/.test(eligText)) {
+          deepCatch = 'PROTOCOL CATCH: US Phase 2/3 registry filing omits public FDORA §3601 demographic diversity plan markers.';
+        } else if (countries.includes('United States') && countries.some(c => ['United Kingdom', 'Germany', 'France', 'Italy', 'Spain', 'Netherlands'].includes(c))) {
+          deepCatch = `CROSS-BORDER CHECK: Active US + EU/UK sites (${countries.slice(0, 4).join(', ')}) require aligned FDA Potency Assurance & EMA/MHRA specs.`;
+        } else {
+          deepCatch = `Observed primary endpoint (${enroll}): ${primaryEp.slice(0, 145)}${primaryEp.length > 145 ? '...' : ''}`;
+        }
+
         const cLower = countries.join(' ').toLowerCase();
         const docs = OFFICIAL_REG_DOCS.filter(d => d.tags.includes('all') || d.tags.includes(modTag)).slice(0, 4);
 
-        liveNctContext = { nctId: nct, asset: interventions[0] || nct, modality: modLabel === 'Cell Therapy / CAR-T' ? 'CAR-T / Cell Therapy' : modLabel.includes('AAV') ? 'AAV Gene Therapy' : 'Biologic / mAb', sponsor };
+        liveNctContext = {
+          nctId: nct,
+          asset: interventions[0] || nct,
+          modality: modLabel === 'Cell Therapy / CAR-T' ? 'CAR-T / Cell Therapy' : modLabel.includes('AAV') ? 'AAV Gene Therapy' : 'Biologic / mAb',
+          sponsor,
+          phase,
+          status,
+          enroll,
+          countries,
+          primaryEp,
+          deepCatch,
+          docs
+        };
 
         document.querySelectorAll('.asset-tab').forEach(btn => { btn.className = 'asset-tab cosmic-btn px-4 py-2 text-[10.5px]'; });
         document.getElementById('display-asset-name').textContent = `${nct} · ${(interventions[0] || briefTitle).slice(0, 52)}`;
         document.getElementById('display-sponsor').textContent = `${sponsor} · ${phase} · ${status} (${enroll})`;
         document.getElementById('display-shock-score').textContent = `${docs.length} CITED RULES`;
         document.getElementById('display-impact-scope').textContent = countries.length ? countries.slice(0, 4).join(' · ') : 'Global Filing Scope';
-        document.getElementById('display-vector-1').querySelector('.font-bold span').textContent = 'LIVE OBSERVED PRIMARY ENDPOINT';
-        document.getElementById('display-vector-1').querySelector('p').textContent = `${primaryEp.slice(0, 175)}${primaryEp.length > 175 ? '...' : ''}`;
+        document.getElementById('display-vector-1').querySelector('.font-bold span').textContent = (modTag === 'cell' || modTag === 'gene') && maxYears > 0 && maxYears < 10 ? 'PROTOCOL LTFU / FDORA CATCH' : 'LIVE OBSERVED PROTOCOL CHECK';
+        document.getElementById('display-vector-1').querySelector('p').textContent = deepCatch;
         document.getElementById('display-vector-2').querySelector('.font-bold span').textContent = `${modLabel.toUpperCase()} CROSS-AGENCY FOCUS`;
         document.getElementById('display-vector-2').querySelector('p').textContent = `Arms/Interventions observed (${arms.length || interventions.length || 1}): ${(interventions.slice(0, 3).join(', ') || briefTitle).slice(0, 165)}.`;
         document.getElementById('vault-authorities').textContent = cLower.includes('united states') ? 'FDA CBER/CDER · EMA · MHRA' : 'EMA · MHRA · FDA Reliance';
@@ -1488,6 +1527,34 @@
       } finally {
         if (btnEl) btnEl.textContent = 'RUN LIVE NCT CHECK →';
       }
+    }
+
+    function exportLiveNctReport() {
+      const ctx = liveNctContext || {
+        nctId: 'BENCHMARK-SNAPSHOT',
+        asset: document.getElementById('display-asset-name')?.textContent || 'Gene/Cell Program',
+        sponsor: document.getElementById('display-sponsor')?.textContent || 'Biopharma Sponsor',
+        modality: 'CGT / Biologic',
+        phase: 'CLINICAL',
+        status: 'ACTIVE',
+        enroll: 'Cohort',
+        countries: ['United States', 'European Union'],
+        primaryEp: document.getElementById('display-vector-1')?.querySelector('p')?.textContent || '',
+        deepCatch: document.getElementById('vault-outcome')?.textContent || '',
+        docs: OFFICIAL_REG_DOCS.slice(0, 4)
+      };
+      const esc = (s) => String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+      const rows = (ctx.docs || []).map((d, i) => `<li><strong>[${i+1}] ${esc(d.authority)} (${esc(d.date)}):</strong> ${esc(d.title)}<br><a href="${esc(d.url)}">${esc(d.url)}</a></li>`).join('');
+      const reportHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>AMPUL Brief — ${esc(ctx.nctId)}</title><style>body{font-family:-apple-system,sans-serif;max-width:780px;margin:36px auto;color:#0f172a;line-height:1.5;font-size:13px}h1{color:#0284c7;font-size:20px;border-bottom:2px solid #0284c7;padding-bottom:8px}.box{background:#f8fafc;border:1px solid #cbd5e1;padding:12px;border-radius:6px;margin:12px 0}.catch{background:#fef2f2;border-left:4px solid #dc2626;padding:10px 12px;margin:12px 0}li{margin-bottom:8px}</style></head><body><h1>AMPUL Citation-Grounded Protocol Brief — ${esc(ctx.nctId)}</h1><div class="box"><strong>Asset:</strong> ${esc(ctx.asset)}<br><strong>Sponsor:</strong> ${esc(ctx.sponsor)}<br><strong>Countries:</strong> ${esc((ctx.countries||[]).join(', '))}<br><strong>Primary Endpoint:</strong> ${esc(ctx.primaryEp)}</div><div class="catch"><strong>Diagnostic Observation:</strong><br>${esc(ctx.deepCatch)}</div><h3>Matched Official Health Authority Publications</h3><ul>${rows}</ul><p style="font-size:11px;color:#475569;margin-top:20px;">Generated live via https://ampul.pages.dev/ · Request free 24-hr redacted section redline ($0) at infinitypharmverse@gmail.com</p><script>window.onload=function(){window.print();};<\/script></body></html>`;
+      const blob = new Blob([reportHtml], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `AMPUL_${ctx.nctId}_Citation_Brief.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
     }
 
     let activeAssetKey = 'AAV9-CARDIAC';
@@ -1645,7 +1712,7 @@
       }
 
       const mailHref = syncMailtoFallbackLinks();
-      const isStaticHost = ['github.io', 'pages.dev', 'netlify.app', 'vercel.app', 'workers.dev']
+      const isStaticHost = ['github.io', 'netlify.app', 'vercel.app']
         .some((d) => window.location.hostname === d || window.location.hostname.endsWith('.' + d));
       if (isStaticHost) {
         const draftText = `To: infinitypharmverse@gmail.com\nSubject: AMPUL // ${inquiryType}\n\n${buildDraftBody()}`;
@@ -1800,7 +1867,7 @@
         <div class="w-12 h-12 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 flex items-center justify-center mx-auto text-xl">✓</div>
         <h4 class="font-display text-2xl font-light text-white">Transmission Received</h4>
         <p class="font-sans text-sm text-slate-300 max-w-md mx-auto leading-relaxed">
-          Your written inquiry has been routed cleanly to <strong class="text-cyan-200">infinitypharmverse@gmail.com</strong>. Expect a concise, technical email response asynchronously within one business day—no meetings required.
+          Your written inquiry has been persisted cleanly to AMPUL's encrypted intake desk (<strong class="text-cyan-200">infinitypharmverse@gmail.com</strong>). Expect a concise, citation-grounded email response asynchronously within 24 hours — zero meetings required.
         </p>
         <div class="inline-block px-4 py-2 rounded-full bg-slate-950/80 border border-cyan-400/25 text-xs text-cyan-300">
           REF: <span id="contact-ref-code" class="font-bold">AMP-WEB-CONFIRMED</span>
