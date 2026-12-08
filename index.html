@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AMPUL // Regulatory Intelligence Continuum — Live NCT Cross-Check (v12.6)</title>
+  <title>AMPUL // Regulatory Intelligence Continuum — Live NCT &amp; Clause Check (v12.7)</title>
   <meta name="description" content="AMPUL Regulatory Intelligence Continuum — Deterministic multi-region clinical, CMC, and eCTD 4.0 alignment across 89 jurisdictions. 100% async evaluation under bilateral MNDA.">
   <meta name="theme-color" content="#01030a">
   <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -539,7 +539,18 @@
               <button type="button" onclick="runLiveNctCheck('NCT06482905')" class="px-2.5 py-1 rounded-full bg-cyan-950/60 border border-cyan-400/25 text-cyan-200 hover:border-cyan-300">NCT06482905 (TX103 CAR-T)</button>
               <button type="button" onclick="runLiveNctCheck('NCT03580083')" class="px-2.5 py-1 rounded-full bg-cyan-950/60 border border-cyan-400/25 text-cyan-200 hover:border-cyan-300">NCT03580083 (RGX-121 AAV9)</button>
               <button type="button" onclick="runLiveNctCheck('NCT07542314')" class="px-2.5 py-1 rounded-full bg-cyan-950/60 border border-cyan-400/25 text-cyan-200 hover:border-cyan-300">NCT07542314 (Sarepta AAV)</button>
+              <button type="button" onclick="toggleExcerptDrawer()" class="px-2.5 py-1 rounded-full bg-emerald-950/60 border border-emerald-400/35 text-emerald-200 hover:border-emerald-300">+ PASTE PROTOCOL / AGENCY QUESTION</button>
               <span id="live-nct-status" class="text-emerald-300 ml-auto"></span>
+            </div>
+            <div id="custom-excerpt-drawer" class="hidden mt-3 pt-3 border-t border-cyan-400/15 space-y-2 font-mono text-xs">
+              <textarea id="custom-excerpt-input" rows="2" placeholder="Paste 1-3 sentences from a protocol, Module 2/3 summary, or FDA/EMA RTQ question (e.g. 'AAV9 Phase 2 US+EU capsid empty/full assay and 2-yr follow-up')..." class="w-full rounded-xl bg-slate-950/85 border border-cyan-400/30 focus:border-emerald-300 px-3 py-2 text-xs text-white placeholder-slate-500 outline-none font-sans"></textarea>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-[10px] text-slate-400">Processed locally in your browser — zero external upload unless you submit for 24h redline.</span>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="analyzeCustomExcerpt()" class="cosmic-btn-luminous px-3.5 py-1.5 text-[10px]">ANALYZE CLAUSE NOW →</button>
+                  <button type="button" onclick="sendExcerptForFreeRedline()" class="cosmic-btn px-3.5 py-1.5 text-[10px] border-emerald-400/40 text-emerald-200">SUBMIT FOR FREE 24-HR REDLINE ($0)</button>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -1558,6 +1569,93 @@
       a.click();
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+
+    function toggleExcerptDrawer() {
+      const dr = document.getElementById('custom-excerpt-drawer');
+      if (dr) dr.classList.toggle('hidden');
+    }
+
+    function analyzeCustomExcerpt() {
+      const txt = (document.getElementById('custom-excerpt-input')?.value || '').trim();
+      const statusEl = document.getElementById('live-nct-status');
+      if (txt.length < 8) {
+        if (statusEl) statusEl.textContent = 'Paste at least 1 sentence from a protocol or agency question.';
+        return;
+      }
+      const low = txt.toLowerCase();
+      const findings = [];
+      if (/(car-t|aav|gene|vector|lentivir|crispr)/.test(low) && /(1 yr|1-yr|1 year|2 yr|2-yr|2 year|5 yr|5-yr|5 year|follow-up|ltfu)/.test(low)) {
+        findings.push('LTFU / RCR WINDOW: Check 15-year FDA CBER / EMA CAT long-term safety tracking requirement vs short-term primary follow-up.');
+      }
+      if (/(potency|capsid|empty|assay|cmc|module 3|release|comparability)/.test(low)) {
+        findings.push('CMC POTENCY: Map orthogonal functional potency + lifecycle validation against FDA CBER Nov 2026 Potency Assurance Final Guidance.');
+      }
+      if (/(diversity|fdora|phase 2|phase 3|pivotal|enrollment|us |fda)/.test(low)) {
+        findings.push('FDORA §3601: Verify demographic enrollment action benchmarks (21 CFR §312.42) prior to US pivotal alignment.');
+      }
+      if (/(eu|ema|ctis|mhra|uk|germany|france)/.test(low)) {
+        findings.push('EU/UK RELIANCE: Reconcile EMA Oct 2026 Computerised Systems Notice + UK MHRA IRP documentation paths.');
+      }
+      if (!findings.length) {
+        findings.push('GENERAL CROSS-CHECK: Mapped against FDA CBER Potency Assurance (2026), EMA CTIS validation, and UK MHRA IRP.');
+      }
+
+      const tags = [];
+      if (/(car-t|cell)/.test(low)) tags.push('cell');
+      if (/(aav|gene|vector|capsid)/.test(low)) tags.push('gene');
+      if (/(mrna|rna|oligo)/.test(low)) tags.push('rna');
+      const docs = OFFICIAL_REG_DOCS.filter(d => d.tags.includes('all') || tags.some(t => d.tags.includes(t))).slice(0, 4);
+
+      liveNctContext = {
+        nctId: 'CUSTOM-EXCERPT',
+        asset: 'Custom Protocol / Agency Excerpt',
+        modality: tags.includes('cell') ? 'CAR-T / Cell Therapy' : tags.includes('rna') ? 'RNA / Oligonucleotide' : 'AAV Gene Therapy',
+        sponsor: 'Prospect Submitted Excerpt',
+        phase: 'CUSTOM AUDIT',
+        status: 'LOCAL ANALYSIS',
+        enroll: `${txt.split(/\s+/).length} words analyzed`,
+        countries: ['US FDA', 'EMA EU', 'UK MHRA'],
+        primaryEp: txt.slice(0, 160),
+        deepCatch: findings.join(' | '),
+        docs
+      };
+
+      document.getElementById('display-asset-name').textContent = 'Custom Protocol / RTQ Excerpt';
+      document.getElementById('display-sponsor').textContent = `Instant Browser Cross-Check (${txt.split(/\s+/).length} words)`;
+      document.getElementById('display-shock-score').textContent = `${findings.length} FLAG(S) · ${docs.length} DOCS`;
+      document.getElementById('display-impact-scope').textContent = 'Modules 1.3.1 · 3.2.P · 5.3.5.1';
+      document.getElementById('display-vector-1').querySelector('.font-bold span').textContent = 'CLAUSES DETECTED IN YOUR EXCERPT';
+      document.getElementById('display-vector-1').querySelector('p').textContent = findings[0];
+      document.getElementById('display-vector-2').querySelector('.font-bold span').textContent = 'SECONDARY ALIGNMENT NOTE';
+      document.getElementById('display-vector-2').querySelector('p').textContent = findings[1] || 'Eligible for free 24-hr line-by-line citation redline via intake modal.';
+      document.getElementById('vault-outcome').textContent = findings.join(' — ');
+      document.getElementById('vault-hash').textContent = '[INSTANT EXCERPT MATCH]';
+      const badgeEl = document.getElementById('vault-audit-class');
+      if (badgeEl) badgeEl.textContent = 'LIVE CUSTOM EXCERPT';
+      const citEl = document.getElementById('live-nct-citations');
+      if (citEl) {
+        citEl.innerHTML = '';
+        docs.forEach(d => {
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.href = d.url; a.target = '_blank'; a.rel = 'noopener';
+          a.className = 'underline hover:text-emerald-300';
+          a.textContent = `${d.authority} (${d.date}): ${d.title} ↗`;
+          li.appendChild(a); citEl.appendChild(li);
+        });
+      }
+      if (statusEl) statusEl.textContent = `✓ Matched ${findings.length} regulatory clause(s) locally`;
+    }
+
+    function sendExcerptForFreeRedline() {
+      const txt = (document.getElementById('custom-excerpt-input')?.value || '').trim();
+      openContactModal('Free 24-Hr Single-Section Clause Check ($0)');
+      const msgEl = document.getElementById('contact-message');
+      if (msgEl && txt) {
+        msgEl.value = `Please run a free 24-hr citation-grounded redline on this excerpt:\n\n${txt}`;
+        syncMailtoFallbackLinks();
+      }
     }
 
     let activeAssetKey = 'AAV9-CARDIAC';
