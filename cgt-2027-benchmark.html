@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AMPUL // Q1 2027 CGT &amp; Biologics Regulatory Collision Benchmark</title>
+<meta name="description" content="Empirical regulatory benchmark across 206 active CGT/biologics biotech programs and 145 primary FDA, EMA, MHRA, and PMDA publications sealed with SHA-256 provenance.">
+<link rel="canonical" href="https://ampul.pages.dev/cgt-2027-benchmark">
+<style>
+  :root {
+    --bg: #070d18;
+    --card: #0f172a;
+    --card-2: #162238;
+    --border: rgba(148, 163, 184, 0.22);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --cyan: #38bdf8;
+    --emerald: #10b981;
+    --amber: #f59e0b;
+    --rose: #fb7185;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at 15% 10%, #0e2240 0%, var(--bg) 60%, #040811 100%);
+    color: var(--text);
+    line-height: 1.55;
+    padding: 26px 16px 60px;
+  }
+  .wrap { max-width: 1020px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+  .header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    border-bottom: 1px solid var(--border); padding-bottom: 16px;
+  }
+  .brand { font-size: 16px; font-weight: 800; letter-spacing: 0.04em; color: var(--cyan); }
+  .nav { display: flex; gap: 10px; flex-wrap: wrap; }
+  .nav a {
+    color: #cbd5e1; text-decoration: none; font-size: 12.5px; font-weight: 600;
+    padding: 6px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--card);
+  }
+  .nav a:hover { border-color: var(--cyan); color: #fff; }
+  .hero {
+    background: linear-gradient(155deg, rgba(15, 23, 42, 0.96), rgba(9, 15, 28, 0.98));
+    border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 18px; padding: 30px 32px;
+  }
+  .eyebrow { font-size: 11.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--emerald); margin-bottom: 8px; }
+  h1 { font-size: clamp(24px, 3vw, 34px); line-height: 1.18; font-weight: 800; color: #fff; margin-bottom: 10px; }
+  .lead { font-size: 15.5px; color: #cbd5e1; max-width: 820px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
+  .kpi .num { font-size: 30px; font-weight: 850; color: var(--cyan); font-variant-numeric: tabular-nums; }
+  .kpi .num.em { color: var(--emerald); }
+  .kpi .lbl { font-size: 12px; color: var(--muted); margin-top: 4px; font-weight: 600; }
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px 26px; }
+  h2 { font-size: 16px; font-weight: 750; color: #fff; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+  .f-btn {
+    border: 1px solid var(--border); background: var(--card-2); color: #cbd5e1;
+    border-radius: 999px; padding: 5px 13px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .f-btn.active { background: #0284c7; border-color: var(--cyan); color: #fff; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13.5px; }
+  th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid rgba(148, 163, 184, 0.14); vertical-align: top; }
+  th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--cyan); }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; color: #7dd3fc; word-break: break-all; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; background: rgba(16, 185, 129, 0.16); color: #a7f3d0; }
+  .tag.fda { background: rgba(56, 189, 248, 0.16); color: #bae6fd; }
+  .tag.warn { background: rgba(251, 113, 133, 0.18); color: #fecdd3; }
+  .split-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .cta-box {
+    background: linear-gradient(155deg, rgba(16, 185, 129, 0.12), rgba(15, 23, 42, 0.95));
+    border: 1px solid rgba(16, 185, 129, 0.45); border-radius: 16px; padding: 24px 26px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .cta-box.oem {
+    background: linear-gradient(155deg, rgba(56, 189, 248, 0.12), rgba(15, 23, 42, 0.95));
+    border-color: rgba(56, 189, 248, 0.45);
+  }
+  .btn {
+    display: inline-block; text-decoration: none; font-weight: 700; font-size: 12.5px;
+    padding: 9px 16px; border-radius: 8px; background: #059669; color: #fff; width: fit-content;
+  }
+  .btn.cyan { background: #0284c7; }
+  a.ext { color: #7dd3fc; text-decoration: none; font-size: 12px; }
+  a.ext:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="header">
+    <div class="brand">AMPUL CONTINUUM // Q1 2027 CGT &amp; BIOLOGICS BENCHMARK</div>
+    <nav class="nav">
+      <a href="/">Home</a>
+      <a href="/sample-audit">Sample .DOCX Audit</a>
+      <a href="/gap-index">Gap Index</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">Empirical Regulatory Dataset · Updated 30 Dec 2026</div>
+    <h1>Where Phase 1–3 CGT &amp; Biologics Programs Collide With 2027 FDA CBER &amp; EMA CAT Mandates</h1>
+    <p class="lead">
+      Built across <strong>206 tracked clinical-stage sponsor pipelines</strong> and <strong>145 primary statutory emissions</strong> (FDA: 47, EMA: 29, MHRA: 68, PMDA: 1). Every cross-border requirement below maps directly to a deterministic 64-character SHA-256 guidance fingerprint and native Microsoft Word OOXML Track Changes (<code>&lt;w:del&gt;</code> / <code>&lt;w:ins&gt;</code>).
+    </p>
+  </section>
+
+  <section class="kpis">
+    <div class="kpi"><div class="num">206</div><div class="lbl">Direct Clinical-Stage Biotech Sponsors Tracked</div></div>
+    <div class="kpi"><div class="num em">145</div><div class="lbl">Verified Primary Agency Records (FDA/EMA/MHRA/PMDA)</div></div>
+    <div class="kpi"><div class="num">99 / 93</div><div class="lbl">AAV Gene Therapy / CAR-T &amp; Cell Programs Indexed</div></div>
+    <div class="kpi"><div class="num em">56</div><div class="lbl">Biologic, mRNA, ASO &amp; ADC Pipelines Cross-Checked</div></div>
+  </section>
+
+  <section class="panel">
+    <h2>
+      <span>Primary Cross-Border Regulatory Collision Hotspots (SHA-256 Verified)</span>
+      <div class="filter-bar">
+        <button class="f-btn active" data-cat="all">All Modalities</button>
+        <button class="f-btn" data-cat="cart">CAR-T / Cell</button>
+        <button class="f-btn" data-cat="aav">AAV / Gene</button>
+        <button class="f-btn" data-cat="bio">Biologics / ADC / Biomarker</button>
+      </div>
+    </h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Authority &amp; Vector</th>
+          <th>Module</th>
+          <th>Primary Directive &amp; Pre-Filing Failure Mode</th>
+          <th>SHA-256 Provenance Seal</th>
+        </tr>
+      </thead>
+      <tbody id="bench-rows">
+        <tr data-cats="cart aav">
+          <td><span class="tag fda">FDA CBER</span><br><small>2026-11-03</small></td>
+          <td><strong>3.2.P.2 / 3.2.P.5</strong></td>
+          <td>
+            <strong>Potency Assurance for Cellular &amp; Gene Therapy Products</strong> — Requires multi-attribute quantitative biological potency assurance across IND-to-BLA CDMO tech transfers; single viability checks fail pivotal scrutiny.<br>
+            <a class="ext" href="https://www.federalregister.gov/documents/2026/11/03/2026-22427/potency-assurance-for-cellular-and-gene-therapy-products-guidance-for-industry-availability" target="_blank" rel="noopener">Official Federal Register Record ↗</a>
+          </td>
+          <td class="mono">394d0a358091fadc1a47d8bf386c6a377c86c2f8163f4f801bb206b5621a5404</td>
+        </tr>
+        <tr data-cats="cart bio">
+          <td><span class="tag">EMA</span><br><small>Predictive Assays</small></td>
+          <td><strong>5.3.1.4 / 3.2.P</strong></td>
+          <td>
+            <strong>Draft Guideline on Predictive Biomarker Assays in Medicinal Product Lifecycle</strong> — Target-expression cutoff rationale and analytical validation gaps drive EMA Day 120 LoQs during pivotal bridging.<br>
+            <a class="ext" href="https://www.ema.europa.eu/en/documents/scientific-guideline/draft-guideline-predictive-biomarker-assays-context-medicinal-product-lifecycle_en.pdf" target="_blank" rel="noopener">Official EMA Guidance PDF ↗</a>
+          </td>
+          <td class="mono">be562d943ad0543c740aa534a6bc2dced7ae08d1a5e994d725f0ba6fbc6602f8</td>
+        </tr>
+        <tr data-cats="cart aav bio">
+          <td><span class="tag">EMA</span><br><small>Annex 11 / CTIS</small></td>
+          <td><strong>5.3.5.1</strong></td>
+          <td>
+            <strong>Notice to Sponsors: Validation &amp; Qualification of Computerised Systems in Clinical Trials</strong> — Unqualified chain-of-identity / EDC audit trails risk inspection findings under EU CTIS.<br>
+            <a class="ext" href="https://www.ema.europa.eu/en/documents/regulatory-procedural-guideline/notice-sponsors-validation-qualification-computerised-systems-used-clinical-trials_en.pdf" target="_blank" rel="noopener">Official EMA Notice PDF ↗</a>
+          </td>
+          <td class="mono">6f53c0209b00aaa7e0674818ee79297ae6f2bd7cc17908a87548c39c58078ad1</td>
+        </tr>
+        <tr data-cats="aav bio">
+          <td><span class="tag">EMA / ICH Q1</span><br><small>Step 5</small></td>
+          <td><strong>3.2.P.8</strong></td>
+          <td>
+            <strong>ICH Q1 Guideline on Stability Testing of Drug Substances &amp; Drug Products</strong> — Post-thaw cryopreservation and multi-site stability bridging mismatches delay Module 3 variation sign-off.<br>
+            <a class="ext" href="https://www.ema.europa.eu/en/documents/scientific-guideline/ich-q1-guideline-stability-testing-drug-substances-and-drug-products-step-5_en.pdf" target="_blank" rel="noopener">Official EMA ICH Q1 PDF ↗</a>
+          </td>
+          <td class="mono">70dc1455fa68a0817c35647242cce18370b0be2b9b790266c0c13fbe02fa6bdf</td>
+        </tr>
+        <tr data-cats="cart">
+          <td><span class="tag fda">FDA CBER</span><br><small>2026-12-21</small></td>
+          <td><strong>3.2.S.4 / Donor</strong></td>
+          <td>
+            <strong>Reducing Transmission Risk of Mtb by Human Cells, Tissues, &amp; HCT/Ps</strong> — Directly impacts allogeneic donor screening SOPs and infectious disease release testing matrices.<br>
+            <a class="ext" href="https://www.federalregister.gov/documents/2026/12/21/2026-25936/recommendations-to-reduce-the-risk-of-transmission-of-mycobacterium-tuberculosis-mtb-by-human-cells" target="_blank" rel="noopener">Official Federal Register Record ↗</a>
+          </td>
+          <td class="mono">fa98719b7c5d945935de01145fb2f9977ff775c66f5d8ae13766a36895f4638d</td>
+        </tr>
+        <tr data-cats="cart aav bio">
+          <td><span class="tag">EMA</span><br><small>Centralised MAA</small></td>
+          <td><strong>M1–M3 Pre-Auth</strong></td>
+          <td>
+            <strong>EMA Pre-Authorisation Procedural Advice for Users of the Centralised Procedure</strong> — Governs Day 120 LoQ sequencing, ATMP Rapporteur alignment, and statutory Module 1–3 readiness.<br>
+            <a class="ext" href="https://www.ema.europa.eu/en/documents/regulatory-procedural-guideline/european-medicines-agency-pre-authorisation-procedural-advice-users-centralised-procedure_en.pdf" target="_blank" rel="noopener">Official EMA Procedural PDF ↗</a>
+          </td>
+          <td class="mono">fc1dac139419c18f69e0477f60c95a710624374a2973fb02771b476be6cada08</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel">
+    <h2>Why AMPUL Sits Cleanly Upstream of Standard eCTD Publishers (Veeva / LORENZ / Ennov / Certara)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Workflow Stage</th>
+          <th>Standard RIM / eCTD Validators</th>
+          <th>AMPUL Regulatory Continuum</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1. Microsoft Word Drafting (Pre-Publish)</strong></td>
+          <td>Out of scope — writers reconcile FDA/EMA PDFs manually inside Word.</td>
+          <td><span class="tag">Native OOXML &lt;w:del&gt;/&lt;w:ins&gt; + Word Taskpane Add-In</span></td>
+        </tr>
+        <tr>
+          <td><strong>2. Citation Auditability</strong></td>
+          <td>Generic LLM assistants lack deterministic source hashing (unsuitable for Part 11).</td>
+          <td><span class="tag fda">100% SHA-256 Primary Authority Provenance Seals</span></td>
+        </tr>
+        <tr>
+          <td><strong>3. Downstream Publishing Handoff</strong></td>
+          <td>Compiles finalized PDFs / XML sequences into eCTD 3.2 / 4.0 portals.</td>
+          <td>Outputs eCTD 4.0 XML delta manifests cleanly ready for Veeva/LORENZ/Ennov.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="split-2">
+    <div class="cta-box">
+      <div class="eyebrow">For Clinical-Stage Biotech Sponsors &amp; VCs</div>
+      <h3 style="color:#fff;font-size:19px;">$25,000 Fixed-Scope Direct Sponsor Pilot</h3>
+      <p style="font-size:13.5px;color:#dbeafe;">
+        Start with a <strong>complimentary ($0) 24-hour molecule-specific .docx redline</strong> on 1 redacted protocol, Module 3.2.P summary, or Agency IR under bilateral MNDA (zero 3rd-party LLM training). Full pilots add continuous sentinel monitoring ($5,500/mo).
+      </p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;">
+        <a class="btn" href="/#contact">Request Free 24h Molecule Audit</a>
+        <a class="btn" style="background:#0f172a;border:1px solid #34d399;" href="/assets/AMPUL_Sample_Tracked_Redline_AUTO1.docx" download>Download .DOCX Sample</a>
+      </div>
+    </div>
+
+    <div class="cta-box oem">
+      <div class="eyebrow" style="color:var(--cyan);">For eCTD Publishing &amp; RegTech Platforms</div>
+      <h3 style="color:#fff;font-size:19px;">OEM Upstream Word Redline + Provenance API</h3>
+      <p style="font-size:13.5px;color:#dbeafe;">
+        Embed AMPUL’s Office.js Word Taskpane Add-In, SHA-256 Clause Redline engine, and eCTD 4.0 XML Delta generator directly upstream of your RIM or publishing suite ($50K–$150K/yr OEM &amp; strategic alliances).
+      </p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;">
+        <a class="btn cyan" href="/#contact">Schedule OEM Architecture Demo</a>
+        <a class="btn" style="background:#0f172a;border:1px solid var(--cyan);" href="/sample-audit">Inspect Live Proofs</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  (function () {
+    const btns = document.querySelectorAll(".f-btn");
+    const rows = document.querySelectorAll("#bench-rows tr");
+    btns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        btns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const cat = btn.dataset.cat;
+        rows.forEach((tr) => {
+          const cats = (tr.dataset.cats || "").split(" ");
+          tr.style.display = (cat === "all" || cats.includes(cat)) ? "" : "none";
+        });
+      });
+    });
+  })();
+</script>
+</body>
+</html>
